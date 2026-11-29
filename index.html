@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10202b">
+<title>Adventni koledar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#10202b;
+    --fir:#1d3b34;
+    --paper:#f3e9d2;
+    --gold:#e8b04a;
+    --berry:#b5362f;
+    --serif:"Fraunces", Georgia, "Times New Roman", serif;
+    --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{
+    height:100%;width:100%;
+    overflow:hidden;
+    overscroll-behavior:none;
+    position:fixed;inset:0;
+    background:var(--night);
+    color:var(--paper);
+    font-family:var(--sans);
+    -webkit-user-select:none;user-select:none;
+  }
+
+  /* ---------- ozadje ---------- */
+  .bg{position:absolute;inset:0;background:var(--night) center/cover no-repeat;transform:scale(1.06)}
+  .bg.has-image{filter:saturate(1.05)}
+  .shade{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(to bottom, rgba(16,32,43,.55) 0%, rgba(16,32,43,.15) 30%, rgba(16,32,43,.72) 62%, rgba(16,32,43,.94) 100%);
+  }
+  /* božični motiv, ko slike ni */
+  .motif{position:absolute;inset:0;display:none}
+  .no-image .motif{display:block}
+  .motif svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
+  .motif .glow{
+    position:absolute;left:50%;top:14%;width:70vmin;height:70vmin;transform:translateX(-50%);
+    background:radial-gradient(circle, rgba(232,176,74,.28), rgba(232,176,74,0) 65%);
+  }
+  #snow{position:absolute;inset:0;width:100%;height:100%;display:none}
+  .no-image #snow{display:block}
+
+  /* ---------- postavitev ---------- */
+  .app{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    padding:
+      calc(env(safe-area-inset-top,0px) + 2.2dvh)
+      calc(env(safe-area-inset-right,0px) + 22px)
+      calc(env(safe-area-inset-bottom,0px) + 2.2dvh)
+      calc(env(safe-area-inset-left,0px) + 22px);
+    max-width:520px;margin:0 auto;
+  }
+  .day{
+    align-self:flex-start;
+    display:flex;align-items:center;gap:10px;
+    font-size:14px;font-weight:500;letter-spacing:.02em;
+    color:var(--paper);
+  }
+  .day b{
+    display:grid;place-items:center;
+    min-width:46px;height:46px;padding:0 10px;border-radius:50%;
+    background:var(--gold);color:var(--night);
+    font-family:var(--serif);font-weight:700;font-size:24px;
+    box-shadow:0 0 0 4px rgba(232,176,74,.25);
+  }
+
+  .spacer{flex:1 1 0;min-height:8px}
+
+  .titles{text-align:left;margin-bottom:2dvh}
+  .titles h1{
+    font-family:var(--serif);font-weight:700;
+    font-size:clamp(28px,8.6vw,44px);line-height:1.05;
+    text-wrap:balance;
+    text-shadow:0 2px 18px rgba(0,0,0,.45);
+  }
+  .titles p{
+    margin-top:.5em;
+    font-family:var(--serif);font-style:italic;font-weight:400;
+    font-size:clamp(16px,4.6vw,21px);
+    color:var(--gold);
+  }
+
+  /* ---------- predvajalnik ---------- */
+  .player{display:flex;flex-direction:column;gap:1.4dvh}
+  .row{display:flex;align-items:center;gap:16px}
+  .play{
+    flex:none;
+    width:clamp(64px,9.5dvh,78px);height:clamp(64px,9.5dvh,78px);
+    border:0;border-radius:50%;
+    background:var(--gold);color:var(--night);
+    display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 6px 24px rgba(232,176,74,.35);
+    transition:transform .12s ease, background .2s ease;
+  }
+  .play:active{transform:scale(.94)}
+  .play:focus-visible,.dl:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+  .play svg{width:34px;height:34px;fill:currentColor}
+  .play .i-pause{display:none}
+  .playing .play .i-play{display:none}
+  .playing .play .i-pause{display:block}
+
+  .timeline{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:28px;background:transparent;cursor:pointer;
+    --p:0%;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:5px;border-radius:3px;
+    background:linear-gradient(to right,var(--gold) var(--p),rgba(243,233,210,.25) var(--p));
+  }
+  input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:rgba(243,233,210,.25)}
+  input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--gold)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:20px;height:20px;border-radius:50%;margin-top:-7.5px;
+    background:var(--paper);border:0;box-shadow:0 1px 6px rgba(0,0,0,.5);
+  }
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:0}
+  .times{
+    display:flex;justify-content:space-between;
+    font-size:13px;font-variant-numeric:tabular-nums;color:rgba(243,233,210,.8);
+    margin-top:-6px;
+  }
+
+  .dl{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    height:46px;border-radius:23px;
+    border:1.5px solid rgba(243,233,210,.55);
+    color:var(--paper);text-decoration:none;
+    font-size:15px;font-weight:500;
+    background:rgba(16,32,43,.35);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .dl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .dl:active{background:rgba(243,233,210,.15)}
+
+  /* ---------- zgodba ---------- */
+  .story{
+    margin-top:2dvh;
+    flex:0 1 auto;min-height:0;
+    max-height:34dvh;
+    overflow-y:auto;overscroll-behavior:contain;
+    padding:14px 16px;
+    border-radius:16px;
+    background:rgba(243,233,210,.1);
+    border:1px solid rgba(243,233,210,.18);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    font-family:var(--serif);
+    font-size:clamp(14px,3.9vw,16.5px);line-height:1.5;
+    color:var(--paper);
+    -webkit-user-select:text;user-select:text;
+  }
+  .story .action{margin-top:.75em;padding-top:.75em;border-top:1px solid rgba(243,233,210,.22);font-style:italic;color:var(--gold)}
+  .story .action::before{content:"✦ "}
+  /* na zelo nizkih zaslonih stisnemo */
+  @media (max-height:640px){
+    .titles h1{font-size:26px}
+    .story{max-height:29dvh;padding:10px 12px;font-size:13.5px}
+    .play{width:56px;height:56px}
+    .dl{height:40px}
+  }
+
+  .empty{
+    position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:32px;
+    font-family:var(--serif);font-size:22px;line-height:1.4;
+  }
+  .is-empty .empty{display:grid}
+  .is-empty .app{display:none}
+
+  [hidden]{display:none!important}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .listBtn{
+    width:46px;height:46px;border-radius:50%;
+    border:1.5px solid rgba(243,233,210,.55);
+    background:rgba(16,32,43,.4);color:var(--paper);
+    display:grid;place-items:center;cursor:pointer;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .listBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .listBtn:focus-visible,.close:focus-visible,#list button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+
+  /* zaklenjeno okence */
+  .lockedBox{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+  .is-locked .lockedBox{display:flex}
+  .is-locked .spacer,.is-locked .titles,.is-locked .player,.is-locked .story{display:none}
+  .lockNum{
+    width:132px;height:132px;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--serif);font-weight:700;font-size:68px;color:var(--paper);
+    border:3px solid rgba(232,176,74,.7);background:rgba(16,32,43,.55);
+    box-shadow:0 0 0 10px rgba(232,176,74,.12);
+  }
+  .lockText{font-family:var(--serif);font-size:clamp(20px,5.6vw,26px);line-height:1.3;max-width:15em;text-wrap:balance}
+  button.dl{font-family:inherit;cursor:pointer;padding:0 22px}
+
+  /* seznam pesmi */
+  .sheet{position:absolute;inset:0;z-index:10;display:none}
+  .sheet.open{display:block}
+  .sheet .back{position:absolute;inset:0;background:rgba(5,12,18,.62)}
+  .sheet .panel{
+    position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;
+    max-height:74dvh;display:flex;flex-direction:column;
+    background:#16303a;border-radius:22px 22px 0 0;border-top:1px solid rgba(243,233,210,.2);
+    padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 16px);
+  }
+  .panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .panel h2{font-family:var(--serif);font-size:22px;font-weight:700}
+  .panel h2 small{display:block;margin-top:2px;font-family:var(--sans);font-size:13px;font-weight:400;color:rgba(243,233,210,.7)}
+  .close{width:40px;height:40px;border-radius:50%;border:0;background:rgba(243,233,210,.12);color:var(--paper);font-size:22px;line-height:1;cursor:pointer}
+  #list{overflow-y:auto;overscroll-behavior:contain;list-style:none;display:flex;flex-direction:column;gap:6px}
+  #list button{
+    width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    padding:10px 12px;border-radius:14px;border:0;
+    background:rgba(243,233,210,.07);color:var(--paper);font:inherit;cursor:pointer;
+  }
+  #list .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(232,176,74,.2);color:var(--gold);font-family:var(--serif);font-weight:700}
+  #list .t{display:block;font-family:var(--serif);font-weight:700;font-size:16px}
+  #list .a{display:block;font-size:13px;color:rgba(243,233,210,.7)}
+  #list .cur{background:rgba(232,176,74,.18)}
+  #list .cur .n{background:var(--gold);color:var(--night)}
+
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+<div class="motif" aria-hidden="true">
+  <div class="glow"></div>
+  <canvas id="snow"></canvas>
+  <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">
+    <g fill="#16302b">
+      <path d="M40 200 L40 170 L18 170 L50 125 L30 125 L62 80 L44 80 L74 30 L104 80 L86 80 L118 125 L98 125 L130 170 L108 170 L108 200Z"/>
+      <path d="M250 200 L250 176 L232 176 L262 136 L244 136 L274 92 L258 92 L288 48 L318 92 L302 92 L332 136 L314 136 L344 176 L326 176 L326 200Z"/>
+    </g>
+    <g fill="#1d3b34">
+      <path d="M150 200 L150 160 L120 160 L160 108 L136 108 L176 52 L152 52 L196 -4 L240 52 L216 52 L256 108 L232 108 L272 160 L242 160 L242 200Z" transform="translate(-10 14)"/>
+      <path d="M330 200 L330 172 L312 172 L342 132 L324 132 L354 90 L372 132 L354 132 L384 172 L366 172 L366 200Z" transform="translate(10 0)"/>
+    </g>
+    <path d="M0 188 Q100 172 200 184 T400 180 L400 200 L0 200Z" fill="#e9eef0"/>
+    <g fill="#e8b04a">
+      <circle cx="186" cy="70" r="3"/><circle cx="168" cy="104" r="3"/><circle cx="206" cy="118" r="3"/>
+      <circle cx="176" cy="142" r="3"/><circle cx="216" cy="152" r="3"/>
+    </g>
+  </svg>
+</div>
+<div class="shade"></div>
+
+<main class="app" id="app">
+  <header class="top">
+    <div class="day"><b id="dayNum">1</b><span>adventni koledar</span></div>
+    <button class="listBtn" id="listBtn" aria-label="Odprta okenca in seznam pesmi">
+      <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></svg>
+    </button>
+  </header>
+  <div class="spacer"></div>
+
+  <section class="lockedBox">
+    <div class="lockNum" id="lockNum">1</div>
+    <p class="lockText" id="lockText"></p>
+    <button class="dl" id="lockBtn" type="button">Poglej odprta okenca</button>
+  </section>
+
+  <section class="titles">
+    <h1 id="title"></h1>
+    <p id="artist"></p>
+  </section>
+
+  <section class="player" id="player">
+    <div class="row">
+      <button class="play" id="playBtn" aria-label="Predvajaj">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>
+      </button>
+      <div class="timeline">
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Časovnica pesmi">
+        <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+      </div>
+    </div>
+    <a class="dl" id="dl" href="#" download>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+      Prenesi pesem
+    </a>
+  </section>
+
+  <section class="story" id="story"></section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Odprta okenca">
+  <div class="back" id="sheetBack"></div>
+  <div class="panel">
+    <header>
+      <h2>Odprta okenca<small id="count"></small></h2>
+      <button class="close" id="sheetClose" type="button" aria-label="Zapri">×</button>
+    </header>
+    <ul id="list"></ul>
+  </div>
+</div>
+
+<div class="empty" id="empty">To okence še ni pripravljeno.<br>Poskusi s kodo drugega dne.</div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+/* =====================================================================
+   NASTAVITEV
+   ADVENT_YEAR: leto koledarja. Okence N se odpre N. decembra ob polnoči
+   (po uri na telefonu). Ko je enkrat odprto, ostane dostopno.
+   Testiranje: dodaj ?today=2026-12-05 v naslov, da simuliraš datum.
+   ===================================================================== */
+const ADVENT_YEAR = 2026;
+
+/* Zaklep po datumu: false = vsa okenca so odprta (za razvoj), true = okence se odpre šele na svoj dan. */
+const LOCK_ENABLED = false;
+
+/* VSEBINA – 24 pesmi po vrsti (okence 1–24). Vsak vnos: [naslov, izvajalec, zgodba].
+   Pesmi so na Dropboxu (seznam LINKS spodaj); neobvezne slike: img/01.jpg … img/24.jpg
+   Vnose z oznako DOPOLNI imajo splošno besedilo – zamenjaj ga s pravo zgodbo o pesmi. */
+const SONGS = [
+  ["Jingle Bells (instrumental)", "Big Band RTV Slovenija",
+   "Pesem je nastala leta 1857 in sploh ni bila božična, govorila je o vožnji s sanmi. Leta 1965 sta jo astronavta na krovu Gemini 6 zaigrala na majhno harmoniko in zvončke. Bila je prva pesem, ki je zadonela v vesolju."],
+  ["Gremo na sneg", "Magnet",
+   "Zimska pesem, ki te vabi ven: obuj škornje, vzemi sanke in poglej, kako sneg prekrije vse naokoli."], // DOPOLNI
+  ["Let It Snow (instrumental)", "Big Band RTV Slovenija",
+   "Pesem sta napisala sredi vročega julija 1945 v Hollywoodu. Vročina je bila neznosna, zato sta si preprosto zaželela sneg. Božiča v besedilu sploh ni, a jo vseeno poslušamo prav ob njem."],
+  ["Presenečenja", "Bele vrane",
+   "Pesem o presenečenjih, ki jih prinese december: majhna darila, nepričakovana srečanja in trenutki, ki jih ne moreš načrtovati."], // DOPOLNI
+  ["Andrej", "Sonja Gaberšček",
+   "Topla pesem za adventni večer. Prisluhni ji ob čaju in svečah."], // DOPOLNI
+  ["Zimska pravljica (Wintermärchen)", "Slavko Avsenik & Original Oberkrainer",
+   "Slavko Avsenik je skupaj z bratom Vilkom v Begunjah na Gorenjskem ustanovil ansambel, ki je z veselimi polkami in valčki osvojil pol Evrope. Ta pesem ima dva naslova, slovenskega in nemškega: Wintermärchen."],
+  ["Winter Wonderland", "Uroš Perič, Big Band in Simfonični orkester RTV Slovenija",
+   "Besedilo je napisal Richard Smith, ko se je zdravil v bolnišnici. Po pripovedovanju je skozi okno gledal otroke, ki so se igrali v snegu, in se spomnil na park v domačem kraju. Sam je umrl že leto pozneje, njegova pesem pa nas greje še danes."],
+  ["Zimska noč", "Majda Sepe",
+   "Pesem o tihi zimski noči, ko se vse umiri in zunaj pada sneg. Prižgi svečo in ji prisluhni."], // DOPOLNI
+  ["Pozabi", "The Drinkers",
+   "Energična pesem, ob kateri težko sediš pri miru. Prava za trenutek, ko potrebuješ malo več energije."], // DOPOLNI
+  ["Najljubše reči", "Mia Žnidarič",
+   "Pesem o majhnih stvareh, ki jih imamo najraje. Katera je tvoja najljubša stvar v decembru?"], // DOPOLNI
+  ["Božična", "Iztok Mlakar",
+   "Hudomušna božična pesem v narečju. Pevec zaželi vesel božič prav vsem, tudi tistim, ki ga ne marajo, in se na sveti večer pošteno trudi, da se ne bi jezil. Včasih mu uspe bolje, včasih slabše."], // DOPOLNI
+  ["Poljub v snegu", "Marjana Deržaj",
+   "Zimska pesem o srečanju v snegu, ko zunaj sneži in je srcu toplo."], // DOPOLNI
+  ["Zimska", "Adi Smolar",
+   "Zimska pesem za mrzle dni, ko je najlepše ostati doma."], // DOPOLNI
+  ["Tiho pada sneg", "Vokalni kvintet Optimisti",
+   "Mehka vokalna pesem o snegu, ki tiho pada in pokrije svet. Zapri oči in poslušaj."], // DOPOLNI
+  ["This Christmas", "Alenka Godec & Big Band RTV Slovenija",
+   "Pesem je med snežnim viharjem zasnovala Nadine McKinnor, poštna delavka iz Chicaga, ki je svoje pesmi zapisovala v zvezek. Donny Hathaway ji je dal soul zvok in jo leta 1970 posnel. Danes je stalnica božičnih večerov."],
+  ["Božič s teboj", "Jazz Brass",
+   "Pesem o tem, da je božič najlepši v družbi ljudi, ki jih imaš rad."], // DOPOLNI
+  ["Božična želja", "Oto Pestner",
+   "Pesem o božični želji. Kaj si ti zaželiš za božič?"], // DOPOLNI
+  ["S tabo božič je vsak dan", "",
+   "Pesem o tem, da je z ljudmi, ki jih imaš rad, vsak dan kot božič."], // DOPOLNI (izvajalec ni naveden)
+  ["Za božič bom doma", "Manouche",
+   "Pesem o vrnitvi domov za praznike, ko se družina spet zbere pod isto streho."], // DOPOLNI
+  ["Na božično noč", "Pop Design",
+   "Pesem o najbolj pričakovani noči v letu."], // DOPOLNI
+  ["Božično drevo", "Aleksander Mežek",
+   "Pesem o božičnem drevescu, ki zasveti, ko se zvečer prižgejo lučke."], // DOPOLNI
+  ["Ko dete se rodi", "New Swing Quartet",
+   "Mirna pesem o rojstvu, na katerega spominja božič."], // DOPOLNI
+  ["Tam stoji pa hlevček", "Ljudska božična pesem",
+   "Ljudska božična pesem o hlevčku in jaslicah, ki jo pri nas mnogi poznajo že iz otroštva."], // DOPOLNI
+  ["Glej, zvezdice božje", "Pro Anima Singers",
+   "Zadnja pesem koledarja je božična pesem o zvezdah, ki svetijo na sveti večer. Vesel božič!"]  // DOPOLNI
+];
+/* IDEJA ZA DANES – kratka akcija na koncu vsake zgodbe (po vrsti, okence 1–24) */
+const ACTIONS = [
+  "Danes zapoj Jingle Bells na ves glas, tudi če te nihče ne posluša.",
+  "Toplo se obleci, pojdi ven in uživaj v snežnih radostih. Če snega ni, pojdi vseeno ven po svež zimski zrak.",
+  "Skuhaj si kakav ali čaj in ga popij počasi, brez naglice.",
+  "Nekomu pripravi majhno presenečenje: listek, sladkarijo ali lepo sporočilo.",
+  "Pomisli na človeka, ki ga že dolgo nisi slišal, in mu pošlji pozdrav.",
+  "Preberi ali povej zimsko pravljico komu v družini.",
+  "Pojdi na kratek sprehod, poišči en lep zimski prizor in ga s fotografijo pošlji prijatelju.",
+  "Zvečer ugasni luči, prižgi svečo in pet minut samo poslušaj tišino.",
+  "Vzemi bas kitaro in zaigraj zraven. Predstavljaj si, da stojiš na velikem odru rock koncerta.",
+  "Zapiši tri svoje najljubše stvari v decembru in eno od njih danes naredi.",
+  "Zaželi vesel božič nekomu, s katerim se nisi najbolje razumel. Tudi če z nasmeškom na ustih.",
+  "Danes koga objemi in mu povej, da ga imaš rad.",
+  "Ob tej pesmi se spomni na prijatelja in mu pošlji sporočilo s željo za srečne praznike.",
+  "Stopi k oknu in pet minut opazuj, kaj se dogaja zunaj.",
+  "Pusti pesem teči in zapleši po sobi, sam ali z družino.",
+  "Povabi koga na kavo, čaj ali kuhano vino in preživita nekaj časa skupaj.",
+  "Zapiši si božično željo, ki ni darilo, in jo povej na glas komu, ki ti je blizu.",
+  "Povej nekomu, zakaj je ob njem vsak dan malo podoben božiču.",
+  "Pokliči koga, ki je daleč od doma, in ga vprašaj, kako mu gre.",
+  "Speci piškote ali pripravi kaj dobrega in jih odnesi komu v sosedstvo ali družino.",
+  "Naredi en okrasek, na primer iz papirja, in ga obesi na drevo ali na okno.",
+  "Preživi pol ure z najmlajšimi v družini: igra, risanje ali pravljica.",
+  "Postavi jaslice ali jih obišči in si vzemi minuto za tišino.",
+  "Zvečer stopi ven in poglej v nebo. Zaželi si željo in vsem, ki jih imaš rad, voščilo za vesel božič."
+];
+const LINKS = [
+  "https://www.dropbox.com/scl/fi/9ha7js7yf3v7qykf0u7pf/1.-Jingle-Bells-Instrumental-Big-Band-RTV-Slovenija.mp3?rlkey=cnp5w6l5xqczsh3krtsf749ya&st=m22alzv8&dl=0",
+  "https://www.dropbox.com/scl/fi/cppnis6oqi9b6didbmv5r/2.-Magnet-Gremo-na-sneg.mp3?rlkey=6w70q57y77gvi74qwlt601pz9&st=jq5isvh2&dl=0",
+  "https://www.dropbox.com/scl/fi/ojwkhng5enj4en7t3wb6i/3.-Let-It-Snow-Instrumental-Big-Band-RTV-Slovenija.mp3?rlkey=r5fw71g3or4he4y33a7q2ngal&st=okp9hyad&dl=0",
+  "https://www.dropbox.com/scl/fi/4vcgdq425lqp9m1xxcj9f/4.-Presenecenja-BELE-VRANE.mp3?rlkey=o5meqni56ewkkvrqk7xtoe9oq&st=dqt57g4l&dl=0",
+  "https://www.dropbox.com/scl/fi/40iuojtexzj2w0fteakyb/5.-Sonja-Gaber-ek-Andrej.mp3?rlkey=a3yl53mzh8c1orp2z0p26fpff&st=u4b53i7s&dl=0",
+  "https://www.dropbox.com/scl/fi/ne4swd4ws7jg3l7215c7s/6.-Slavko-Avsenik-Original-Oberkrainer-Winterm-rchen-Zimska-Pravljica.mp3?rlkey=d3fqdex4oty39ohmtevfepgyd&st=cgmnbh2q&dl=0",
+  "https://www.dropbox.com/scl/fi/ed5pu5axhie7zksj4rwbl/7.-Winter-Wonderland-Uros-Peric-Big-Band-RTV-Slovenija-Simfonicni-Orkester-RTV-Slovenija.mp3?rlkey=b1mph3msxtpsaq2ymlpphooj8&st=fus5gllj&dl=0",
+  "https://www.dropbox.com/scl/fi/nv8b6vgduq28ah0n9appv/8.-Majda-Sepe-Zimska-no.mp3?rlkey=c3u4tip1rjpgb2xx1gn1832v2&st=h0imbvhc&dl=0",
+  "https://www.dropbox.com/scl/fi/uvuzbyrjkzyyrb8wr5ygb/9.-The-Drinkers-Pozabi.mp3?rlkey=hywpaas64e3ks6py6pkusd4e3&st=64qrvl6n&dl=0",
+  "https://www.dropbox.com/scl/fi/b5axatmvnf7kw4bq0v8bx/10.-Mia-nidari-Najljub-e-re-i.mp3?rlkey=tzqtdlnhrz3kyfizpzlbztlii&st=wjxx4ab4&dl=0",
+  "https://www.dropbox.com/scl/fi/sdlxtaug41qzw6tft9fwy/11.-Bozicna-Iztok-Mlakar.mp3?rlkey=n2tppqutrljux4nb0maut3mvd&st=3gngibr3&dl=0",
+  "https://www.dropbox.com/scl/fi/zled372dyh3jliagtvjsy/12.-Marjana-Der-aj-Poljub-V-Snegu.mp3?rlkey=w22juqdubeeabdn4dovy8g0nf&st=5lmke3kd&dl=0",
+  "https://www.dropbox.com/scl/fi/7vgjifozsjl61kvssazob/13.-Zimska-Adi-Smolar.mp3?rlkey=plkor3f1153isfphws9zmp818&st=3hz4odn1&dl=0",
+  "https://www.dropbox.com/scl/fi/iw0c4takyiuy00vumfg3u/14.-Vokalni-Kvintet-Optimisti-Tiho-Pada-Sneg.mp3?rlkey=2evkue8rohm93a1z6hb9b8qib&st=o468qnbu&dl=0",
+  "https://www.dropbox.com/scl/fi/5hnx6cnq10sjiauxvtm01/15.-This-Christmas-Alenka-Godec-Big-Band-RTV-Slovenija.mp3?rlkey=0t0meq9mbq1m4c88y30o11luj&st=t8mh3o5a&dl=0",
+  "https://www.dropbox.com/scl/fi/xbs3qg7heimis5kabki8h/16.-Jazz-Brass-Bo-i-s-teboj.mp3?rlkey=2zcc7c93b3d9lihm8qsiodsdk&st=9t1zgst5&dl=0",
+  "https://www.dropbox.com/scl/fi/l320a00vyh014nlpghno5/17.-Oto-Pestner-Bo-i-na-elja.mp3?rlkey=mtbkidzpk2f2m1ijwrio0gb5d&st=nyxu92c8&dl=0",
+  "https://www.dropbox.com/scl/fi/k7cge26c1xaohunnwgkkc/18.-S-tabo-bo-i-je-vsak-dan.mp3?rlkey=m85iseoujgre34iznwefcisqb&st=ng8hnjrb&dl=0",
+  "https://www.dropbox.com/scl/fi/lo6he0mhttmssutvm1u5b/19.-Manouche-Za-bo-i-bom-doma.mp3?rlkey=63dlt5xwi2izqxx59e84xy7vq&st=qlvc0sj4&dl=0",
+  "https://www.dropbox.com/scl/fi/z4kbmnjqe6d5jufejhtul/20.-Pop-Design-Na-bo-i-no-no.mp3?rlkey=c1ws7h8hsnk6lddcsidx9l9ub&st=3w0xq5n4&dl=0",
+  "https://www.dropbox.com/scl/fi/bvxpjdn559e56uc80wrfc/21.-Bozicno-Drevo-Aleksander-Me-ek.mp3?rlkey=ljfxs7n7vi9q1gpdhfzng5y96&st=hfg1dp2j&dl=0",
+  "https://www.dropbox.com/scl/fi/we1c20dlvcuqvcv3aqg5n/22.-New-Swing-Quartet-Ko-Dete-Se-Rodi.mp3?rlkey=z8ivdkla1gcal1w8vc38qyvbd&st=medrjtaq&dl=0",
+  "https://www.dropbox.com/scl/fi/wnkhx1wjgyuekwawoo4uj/23.-Tam-stoji-pa-hlev-ek.mp3?rlkey=663cnte99u6xch20lwb7mz9et&st=jn0olsnb&dl=0",
+  "https://www.dropbox.com/scl/fi/cbvcy9faci73c8mnauxhh/24.-Pro-Anima-Singers-Glej-Zvezdice-Bozje.mp3?rlkey=jhbxc0ksx98f5taf854d0zwfs&st=4vhwovjf&dl=0"
+];
+/* Dropbox: raw=1 → predvajanje v predvajalniku, dl=1 → prenos pesmi */
+const streamUrl = u => u.replace(/dl=0/, "raw=1");
+const downloadUrl = u => u.replace(/dl=0/, "dl=1");
+const DAYS = {};
+SONGS.forEach((x, i) => {
+  const nn = String(i + 1).padStart(2, "0");
+  DAYS[i + 1] = { title:x[0], artist:x[1], story:x[2], action:ACTIONS[i], audio:streamUrl(LINKS[i]), dl:downloadUrl(LINKS[i]), image:"img/" + nn + ".jpg" };
+});
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const audio = $("audio"), playBtn = $("playBtn"), seek = $("seek"), bg = $("bg");
+const q = new URLSearchParams(location.search);
+let seeking = false, current = null, imgToken = 0;
+
+function today(){
+  const t = q.get("today");
+  const m = t && t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  return m ? new Date(+m[1], +m[2]-1, +m[3], 12) : new Date();
+}
+const isUnlocked = n => !LOCK_ENABLED || today() >= new Date(ADVENT_YEAR, 11, n);
+const unlocked = () => Object.keys(DAYS).map(Number).filter(isUnlocked).sort((a,b) => a-b);
+
+function fmt(s){
+  if (!isFinite(s)) return "0:00";
+  return Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+}
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function setUrl(n){
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set("d", n);
+    history.replaceState(null, "", u);
+  } catch (e) { /* v predogledu (sandbox) naslova ni mogoče spreminjati – ni pomembno */ }
+}
+function resetPlayer(){
+  seek.value = 0; seek.style.setProperty("--p", "0%");
+  $("cur").textContent = "0:00"; $("dur").textContent = "0:00";
+}
+function setBackground(src){
+  const tok = ++imgToken;
+  bg.style.backgroundImage = "none"; bg.classList.remove("has-image");
+  document.body.classList.remove("no-image");
+  if (!src) { document.body.classList.add("no-image"); return; }
+  const img = new Image();
+  img.onload  = () => { if (tok !== imgToken) return; bg.style.backgroundImage = "url('" + src + "')"; bg.classList.add("has-image"); };
+  img.onerror = () => { if (tok !== imgToken) return; document.body.classList.add("no-image"); };
+  img.src = src;
+}
+
+function show(n, autoplay){
+  const d = DAYS[n];
+  current = n;
+  document.body.classList.remove("is-empty", "is-locked");
+  audio.pause();
+  if (!d) { document.body.classList.add("is-empty"); return; }
+
+  $("dayNum").textContent = n;
+  setUrl(n);
+
+  if (!isUnlocked(n)) {
+    document.body.classList.add("is-locked");
+    document.title = "Adventni koledar";
+    audio.removeAttribute("src"); audio.load();
+    $("lockNum").textContent = n;
+    $("lockText").textContent = "To okence se odpre " + n + ". decembra.";
+    $("lockBtn").hidden = unlocked().length === 0;
+    setBackground(null);
+    return;
+  }
+
+  document.title = d.title + " – adventni koledar";
+  $("title").textContent = d.title;
+  $("artist").textContent = d.artist; $("artist").hidden = !d.artist;
+  const st = $("story"); st.textContent = ""; st.append(el("p", "", d.story));
+  if (d.action) st.append(el("p", "action", d.action));
+  st.scrollTop = 0;
+  const dl = $("dl");
+  dl.href = d.dl;
+  dl.setAttribute("download", [d.artist, d.title].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g, "") + ".mp3");
+  setBackground(d.image);
+  resetPlayer();
+  audio.src = d.audio; audio.load();
+  if (autoplay) audio.play().catch(() => {});
+}
+
+/* ---------- predvajalnik ---------- */
+playBtn.addEventListener("click", () => { if (audio.paused) audio.play().catch(()=>{}); else audio.pause(); });
+audio.addEventListener("play",  () => { document.body.classList.add("playing");    playBtn.setAttribute("aria-label","Ustavi"); });
+audio.addEventListener("pause", () => { document.body.classList.remove("playing"); playBtn.setAttribute("aria-label","Predvajaj"); });
+audio.addEventListener("ended", () => {
+  const next = unlocked().find(x => x > current);
+  if (next) show(next, true); else audio.currentTime = 0;
+});
+audio.addEventListener("loadedmetadata", () => { $("dur").textContent = fmt(audio.duration); });
+audio.addEventListener("timeupdate", () => {
+  if (!seeking && audio.duration) {
+    const p = audio.currentTime / audio.duration * 1000;
+    seek.value = p; seek.style.setProperty("--p", (p/10) + "%");
+  }
+  $("cur").textContent = fmt(audio.currentTime);
+});
+seek.addEventListener("input", () => {
+  seeking = true;
+  seek.style.setProperty("--p", (seek.value/10) + "%");
+  if (audio.duration) $("cur").textContent = fmt(seek.value/1000 * audio.duration);
+});
+seek.addEventListener("change", () => {
+  if (audio.duration) audio.currentTime = seek.value/1000 * audio.duration;
+  seeking = false;
+});
+
+/* ---------- seznam odprtih okenc ---------- */
+function openSheet(){
+  const list = unlocked();
+  $("count").textContent = list.length + " od 24";
+  const ul = $("list"); ul.textContent = "";
+  list.forEach(n => {
+    const d = DAYS[n];
+    const li = el("li"), b = el("button", n === current ? "cur" : "");
+    b.type = "button";
+    const txt = el("span");
+    txt.append(el("span", "t", d.title)); if (d.artist) txt.append(el("span", "a", d.artist));
+    b.append(el("span", "n", n), txt);
+    b.addEventListener("click", () => { closeSheet(); show(n, true); });
+    li.append(b); ul.append(li);
+  });
+  $("sheet").classList.add("open");
+  const cur = ul.querySelector(".cur"); if (cur) cur.scrollIntoView({block:"center"});
+}
+function closeSheet(){ $("sheet").classList.remove("open"); }
+$("listBtn").addEventListener("click", openSheet);
+$("lockBtn").addEventListener("click", openSheet);
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheetBack").addEventListener("click", closeSheet);
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* stran se ne sme premikati (iOS), razen zgodba in seznam */
+document.addEventListener("touchmove", e => {
+  if (!e.target.closest("#story, #list")) e.preventDefault();
+}, {passive:false});
+
+/* začetek: ?d=N, sicer zadnje odprto okence */
+const req = parseInt(q.get("d"), 10);
+const open = unlocked();
+show(DAYS[req] ? req : (open.length ? open[open.length-1] : Number(Object.keys(DAYS)[0])), false);
+
+/* rahel sneg za božični motiv */
+(function(){
+  const c = $("snow"), x = c.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let w, h, flakes = [];
+  function size(){
+    const r = devicePixelRatio || 1;
+    w = c.width = innerWidth * r; h = c.height = innerHeight * r;
+    flakes = Array.from({length:60}, () => ({
+      x:Math.random()*w, y:Math.random()*h,
+      r:(Math.random()*2.2+.8)*r, v:(Math.random()*.5+.25)*r, d:Math.random()*Math.PI*2
+    }));
+  }
+  function tick(){
+    if (document.body.classList.contains("no-image")) {
+      x.clearRect(0,0,w,h); x.fillStyle = "rgba(243,233,210,.8)";
+      for (const f of flakes){
+        f.y += f.v; f.d += .01; f.x += Math.sin(f.d)*.4;
+        if (f.y > h) { f.y = -5; f.x = Math.random()*w; }
+        x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  size(); addEventListener("resize", size); tick();
+})();
+</script>
+</body>
+</html>
