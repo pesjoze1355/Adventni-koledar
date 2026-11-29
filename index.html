@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#10202b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Advent">
 <title>Adventni koledar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +235,10 @@
   #list .cur{background:rgba(232,176,74,.18)}
   #list .cur .n{background:var(--gold);color:var(--night)}
 
+  .install{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .install .dl{width:100%}
+  .install p{font-size:13px;line-height:1.4;color:rgba(243,233,210,.85)}
+
   @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
@@ -304,6 +314,10 @@
       <button class="close" id="sheetClose" type="button" aria-label="Zapri">×</button>
     </header>
     <ul id="list"></ul>
+    <div class="install" id="install" hidden>
+      <button class="dl" id="installBtn" type="button">Dodaj na domači zaslon</button>
+      <p id="installHelp" hidden></p>
+    </div>
   </div>
 </div>
 
@@ -315,12 +329,18 @@
    NASTAVITEV
    ADVENT_YEAR: leto koledarja. Okence N se odpre N. decembra ob polnoči
    (po uri na telefonu). Ko je enkrat odprto, ostane dostopno.
-   Testiranje: dodaj ?today=2026-12-05 v naslov, da simuliraš datum.
+   Testiranje: glej PREVIEW_KEY spodaj.
    ===================================================================== */
 const ADVENT_YEAR = 2026;
 
 /* Zaklep po datumu: false = vsa okenca so odprta (za razvoj), true = okence se odpre šele na svoj dan. */
-const LOCK_ENABLED = false;
+const LOCK_ENABLED = true;
+
+/* Tvoj skrivni ključ za testiranje (zamenjaj ga s svojim, brez presledkov in šumnikov).
+   Naslov z ključem odpre vsa okenca:   https://TVOJA-STRAN.si/?preview=adventni-test
+   Simulacija datuma:                    https://TVOJA-STRAN.si/?preview=adventni-test&today=2026-12-05
+   Navadni obiskovalci ključa ne poznajo, zato vidijo samo že odprta okenca. */
+const PREVIEW_KEY = "adventni-test";
 
 /* VSEBINA – 24 pesmi po vrsti (okence 1–24). Vsak vnos: [naslov, izvajalec, zgodba].
    Pesmi so na Dropboxu (seznam LINKS spodaj); neobvezne slike: img/01.jpg … img/24.jpg
@@ -443,12 +463,13 @@ const audio = $("audio"), playBtn = $("playBtn"), seek = $("seek"), bg = $("bg")
 const q = new URLSearchParams(location.search);
 let seeking = false, current = null, imgToken = 0;
 
+const previewOk = !!PREVIEW_KEY && q.get("preview") === PREVIEW_KEY;
 function today(){
-  const t = q.get("today");
+  const t = previewOk && q.get("today");
   const m = t && t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   return m ? new Date(+m[1], +m[2]-1, +m[3], 12) : new Date();
 }
-const isUnlocked = n => !LOCK_ENABLED || today() >= new Date(ADVENT_YEAR, 11, n);
+const isUnlocked = n => !LOCK_ENABLED || (previewOk && !q.get("today")) || today() >= new Date(ADVENT_YEAR, 11, n);
 const unlocked = () => Object.keys(DAYS).map(Number).filter(isUnlocked).sort((a,b) => a-b);
 
 function fmt(s){
@@ -560,9 +581,23 @@ function openSheet(){
     b.addEventListener("click", () => { closeSheet(); show(n, true); });
     li.append(b); ul.append(li);
   });
+  $("install").hidden = isStandalone;
   $("sheet").classList.add("open");
   const cur = ul.querySelector(".cur"); if (cur) cur.scrollIntoView({block:"center"});
 }
+/* ---------- dodaj na domači zaslon ---------- */
+let deferredInstall = null;
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+$("installBtn").addEventListener("click", () => {
+  if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const help = $("installHelp");
+  help.textContent = ios
+    ? "Na iPhonu tapni gumb Deli (kvadrat s puščico) v Safariju in izberi „Dodaj na začetni zaslon“."
+    : "Odpri meni brskalnika (tri pike) in izberi „Dodaj na začetni zaslon“ ali „Namesti aplikacijo“.";
+  help.hidden = false;
+});
 function closeSheet(){ $("sheet").classList.remove("open"); }
 $("listBtn").addEventListener("click", openSheet);
 $("lockBtn").addEventListener("click", openSheet);
@@ -579,6 +614,11 @@ document.addEventListener("touchmove", e => {
 const req = parseInt(q.get("d"), 10);
 const open = unlocked();
 show(DAYS[req] ? req : (open.length ? open[open.length-1] : Number(Object.keys(DAYS)[0])), false);
+
+/* aplikacija: service worker (deluje samo na pravem gostovanju) */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 
 /* rahel sneg za božični motiv */
 (function(){
