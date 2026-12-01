@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#10202b">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -351,47 +351,47 @@ const SONGS = [
   ["Gremo na sneg", "Magnet",
    "Zimska pesem, ki te vabi ven: obuj škornje, vzemi sanke in poglej, kako sneg prekrije vse naokoli."], // DOPOLNI
   ["Let It Snow (instrumental)", "Big Band RTV Slovenija",
-   "Pesem sta napisala sredi vročega julija 1945 v Hollywoodu. Vročina je bila neznosna, zato sta si preprosto zaželela sneg. Božiča v besedilu sploh ni, a jo vseeno poslušamo prav ob njem."],
+   "Pesem sta napisala besedilopisec Sammy Cahn in skladatelj Jule Styne sredi vročega julija 1945 v Hollywoodu. Vročina je bila neznosna, zato sta si preprosto zaželela sneg. Božiča v besedilu sploh ni, a jo vseeno poslušamo prav ob njem."],
   ["Presenečenja", "Bele vrane",
    "Pesem o presenečenjih, ki jih prinese december: majhna darila, nepričakovana srečanja in trenutki, ki jih ne moreš načrtovati."], // DOPOLNI
   ["Andrej", "Sonja Gaberšček",
-   "Topla pesem za adventni večer. Prisluhni ji ob čaju in svečah."], // DOPOLNI
+   "Slovenska priredba francoske skladbe. Topla pesem za adventni večer."],
   ["Zimska pravljica (Wintermärchen)", "Slavko Avsenik & Original Oberkrainer",
    "Slavko Avsenik je skupaj z bratom Vilkom v Begunjah na Gorenjskem ustanovil ansambel, ki je z veselimi polkami in valčki osvojil pol Evrope. Ta pesem ima dva naslova, slovenskega in nemškega: Wintermärchen."],
   ["Winter Wonderland", "Uroš Perič, Big Band in Simfonični orkester RTV Slovenija",
-   "Besedilo je napisal Richard Smith, ko se je zdravil v bolnišnici. Po pripovedovanju je skozi okno gledal otroke, ki so se igrali v snegu, in se spomnil na park v domačem kraju. Sam je umrl že leto pozneje, njegova pesem pa nas greje še danes."],
+   "Besedilo je leta 1934 napisal Richard Smith, ko se je zdravil v bolnišnici. Po pripovedovanju je skozi okno gledal otroke, ki so se igrali v snegu, in se spomnil na park v domačem kraju. Sam je umrl že leto pozneje, njegova pesem pa nas greje še danes."],
   ["Zimska noč", "Majda Sepe",
-   "Pesem o tihi zimski noči, ko se vse umiri in zunaj pada sneg. Prižgi svečo in ji prisluhni."], // DOPOLNI
+   "Besedilo je napisala Elza Budau, ena največjih slovenskih besedilopiskih, glasbo pa Aleš Kersnik. Zapela jo je Majda Sepe, ena naših najboljših šansonjerk."],
   ["Pozabi", "The Drinkers",
-   "Energična pesem, ob kateri težko sediš pri miru. Prava za trenutek, ko potrebuješ malo več energije."], // DOPOLNI
+   "Energična priredba znane škotske pesmi Auld Lang Syne, ki jo po vsem svetu pojejo ob novem letu. Skupina The Drinkers jo je posnela leta 1999."],
   ["Najljubše reči", "Mia Žnidarič",
-   "Pesem o majhnih stvareh, ki jih imamo najraje. Katera je tvoja najljubša stvar v decembru?"], // DOPOLNI
+   "Slovenska različica pesmi My Favorite Things iz muzikala The Sound of Music (1959), ki je bil zadnji muzikal Oscarja Hammersteina II. Sestavil je preprost seznam malenkosti, ki nas razveselijo, od mačjih brkov do toplih rokavic. Pesem zdaj pogosto poslušamo tudi ob božiču."],
   ["Božična", "Iztok Mlakar",
-   "Hudomušna božična pesem v narečju. Pevec zaželi vesel božič prav vsem, tudi tistim, ki ga ne marajo, in se na sveti večer pošteno trudi, da se ne bi jezil. Včasih mu uspe bolje, včasih slabše."], // DOPOLNI
+   "Hudomušna božična pesem v narečju. Iztok Mlakar zaželi vesel božič prav vsem, tudi tistim, ki ga ne marajo, in se na sveti večer pošteno trudi, da se ne bi jezil. Včasih mu uspe bolje, včasih slabše."],
   ["Poljub v snegu", "Marjana Deržaj",
-   "Zimska pesem o srečanju v snegu, ko zunaj sneži in je srcu toplo."], // DOPOLNI
+   "Zimska pesem o srečanju v snegu, ko zunaj sneži in je srcu toplo. Nastala je leta 1960 posebej za festival v Opatiji."],
   ["Zimska", "Adi Smolar",
    "Zimska pesem za mrzle dni, ko je najlepše ostati doma."], // DOPOLNI
   ["Tiho pada sneg", "Vokalni kvintet Optimisti",
-   "Mehka vokalna pesem o snegu, ki tiho pada in pokrije svet. Zapri oči in poslušaj."], // DOPOLNI
+   "Melodija izvira iz pesmi Tombe la neige, ki jo je leta 1963 napisal in v francoščini zapel Salvatore Adamo. Pozneje jo je posnel še v italijanščini, pod naslovom Cade la neve. Ista melodija je navdihnila tudi Belo snežinko ansambla Veter."],
   ["This Christmas", "Alenka Godec & Big Band RTV Slovenija",
    "Pesem je med snežnim viharjem zasnovala Nadine McKinnor, poštna delavka iz Chicaga, ki je svoje pesmi zapisovala v zvezek. Donny Hathaway ji je dal soul zvok in jo leta 1970 posnel. Danes je stalnica božičnih večerov."],
   ["Božič s teboj", "Jazz Brass",
-   "Pesem o tem, da je božič najlepši v družbi ljudi, ki jih imaš rad."], // DOPOLNI
+   "Predstavljaj si božični večer, ko namesto zvončkov zapojejo trobila. Tako zveni Božič s teboj, avtorska skladba, ki so jo leta 1995 posneli Jazz Brass, peterica vrhunskih slovenskih glasbenikov iz Big Banda RTV Slovenija: Dominik Krajnčan in Petar Ugrin (trobenta), Lojze Krajnčan in Klemen Repe (pozavna) ter Darko Rošker (tuba)."],
   ["Božična želja", "Oto Pestner",
-   "Pesem o božični želji. Kaj si ti zaželiš za božič?"], // DOPOLNI
-  ["S tabo božič je vsak dan", "",
-   "Pesem o tem, da je z ljudmi, ki jih imaš rad, vsak dan kot božič."], // DOPOLNI (izvajalec ni naveden)
+   "Slovenska priredba pesmi Grown-Up Christmas List. Besedilo je leta 1989 napisala Linda Thompson, kot pismo Božičku, ki ga piše odrasel človek. Kaj si ti zaželiš za božič?"],
+  ["S tabo božič je vsak dan", "Kvartopirci",
+   "Pesem o tem, da je z ljudmi, ki jih imaš rad, vsak dan kot božič."], // DOPOLNI
   ["Za božič bom doma", "Manouche",
    "Pesem o vrnitvi domov za praznike, ko se družina spet zbere pod isto streho."], // DOPOLNI
   ["Na božično noč", "Pop Design",
-   "Pesem o najbolj pričakovani noči v letu."], // DOPOLNI
+   "Melodija je nemška pesem Man of the World skupine The Window Speaks iz leta 1987. Pop Design so jo leta 1989 posneli s slovenskim besedilom in postala je ena najbolj prepoznavnih slovenskih božičnih pesmi."],
   ["Božično drevo", "Aleksander Mežek",
    "Pesem o božičnem drevescu, ki zasveti, ko se zvečer prižgejo lučke."], // DOPOLNI
   ["Ko dete se rodi", "New Swing Quartet",
    "Mirna pesem o rojstvu, na katerega spominja božič."], // DOPOLNI
-  ["Tam stoji pa hlevček", "Ljudska božična pesem",
-   "Ljudska božična pesem o hlevčku in jaslicah, ki jo pri nas mnogi poznajo že iz otroštva."], // DOPOLNI
+  ["Tam stoji pa hlevček", "SiBRASS",
+   "Ljudska božična pesem o hlevčku in jaslicah, ki jo vsi poznamo že iz otroštva."], // DOPOLNI
   ["Glej, zvezdice božje", "Pro Anima Singers",
    "Zadnja pesem koledarja je božična pesem o zvezdah, ki svetijo na sveti večer. Vesel božič!"]  // DOPOLNI
 ];
@@ -589,15 +589,28 @@ function openSheet(){
 let deferredInstall = null;
 const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+function installHelpText(){
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (window.self !== window.top)
+    return "Stran je odprta znotraj druge strani. Odpri jo neposredno v brskalniku (Chrome ali Safari).";
+  if (/FBAN|FBAV|Instagram|Snapchat|TikTok|GSA\/|; wv\)/i.test(ua))
+    return "Stran je odprta v vgrajenem brskalniku (npr. v kameri ali drugi aplikaciji). Odpri jo v Chromu ali Safariju in poskusi znova.";
+  if (ios)
+    return "Na iPhonu: v Safariju tapni gumb Deli (kvadrat s puščico) in izberi „Dodaj na začetni zaslon“.";
+  if (/SamsungBrowser/i.test(ua))
+    return "V Samsung Internetu tapni meni (tri črte) in izberi „Dodaj stran na“ in nato „Začetni zaslon“.";
+  if (/Firefox/i.test(ua))
+    return "V Firefoxu odpri meni (tri pike) in izberi „Namesti“ ali „Dodaj na začetni zaslon“.";
+  return "V Chromu odpri meni (tri pike) in izberi „Dodaj na začetni zaslon“ ali „Namesti aplikacijo“. Če te možnosti ni, osveži stran in počakaj nekaj sekund.";
+}
 $("installBtn").addEventListener("click", () => {
   if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return; }
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const help = $("installHelp");
-  help.textContent = ios
-    ? "Na iPhonu tapni gumb Deli (kvadrat s puščico) v Safariju in izberi „Dodaj na začetni zaslon“."
-    : "Odpri meni brskalnika (tri pike) in izberi „Dodaj na začetni zaslon“ ali „Namesti aplikacijo“.";
+  help.textContent = installHelpText();
   help.hidden = false;
 });
+addEventListener("appinstalled", () => { $("install").hidden = true; });
 function closeSheet(){ $("sheet").classList.remove("open"); }
 $("listBtn").addEventListener("click", openSheet);
 $("lockBtn").addEventListener("click", openSheet);

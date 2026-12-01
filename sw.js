@@ -1,7 +1,7 @@
 /* Preprost service worker: aplikacija se zažene tudi brez omrežja,
    pesmi (Dropbox) pa se vedno predvajajo prek interneta. */
-const CACHE = "advent-v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "advent-v2";
+const SHELL = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
